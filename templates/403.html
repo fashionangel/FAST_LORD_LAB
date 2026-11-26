@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступ запрещён — Arda Chronicles</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">Arda Chronicles</a>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>403</h1>
+            <p class="subtitle">«Доступ запрещён или время сессии истекло»</p>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">
+                {% if detail %}
+                    {{ detail }}
+                {% else %}
+                    Войдите в систему, чтобы продолжить путешествие по Средиземью.
+                {% endif %}
+            </p>
+            <div class="form-footer">
+                <a href="/login" class="btn btn-primary">Войти в Арду</a>
+                <p style="margin-top: 1rem;"><a href="/">← Вернуться на главную</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

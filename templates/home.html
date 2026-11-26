@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arda Chronicles — Добро пожаловать</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/home" class="logo">Arda Chronicles</a>
+        <ul class="nav-links">
+            <li><a href="/home">Главная</a></li>
+            <li><a href="/main">Фракции</a></li>
+            <li><a href="/profile">Профиль</a></li>
+        </ul>
+        <div class="nav-actions">
+            <span style="color: var(--gold-light); font-family: var(--font-title);">Привет, {{ username }}!</span>
+            <a href="/logout" class="btn btn-danger">Выйти</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Добро пожаловать, {{ username }}!</h1>
+            <p class="tagline">«Не все те, кто блуждают, потеряны»</p>
+            <p class="description">
+                Полная шпаргалка по лору «Властелина Колец». Фракции, персонажи, 
+                ключевые события и тайны Средиземья — в одном месте.
+            </p>
+            <div class="hero-buttons">
+                <a href="/main" class="btn btn-primary">Исследовать фракции</a>
+                <a href="/profile" class="btn">Мой профиль</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <h2>Что вы найдёте внутри</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">⚔</div>
+                <h3>6 Великих Фракций</h3>
+                <p>Эльфы, Гномы, Люди Гондора и Рохана, Хоббиты и силы Мордора.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👑</div>
+                <h3>Ключевые Персонажи</h3>
+                <p>Подробные профили героев и злодеев: от Арагорна до Саурона.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📜</div>
+                <h3>Хронология Эпох</h3>
+                <p>От создания Арды до конца Третьей Эпохи — все ключевые события.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🗺</div>
+                <h3>Карты Средиземья</h3>
+                <p>Интерактивные карты с локациями, маршрутами и битвами.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p class="quote">«Одно Кольцо, чтоб править всеми, Одно Кольцо, чтоб всех найти...»</p>
+        <p>© 2026 Arda Chronicles. Fan project по мотивам произведений Дж. Р. Р. Толкина.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль — Arda Chronicles</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/home" class="logo">Arda Chronicles</a>
+        <ul class="nav-links">
+            <li><a href="/home">Главная</a></li>
+            <li><a href="/main">Фракции</a></li>
+            <li><a href="/profile">Профиль</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="/logout" class="btn btn-danger">Выйти</a>
+        </div>
+    </nav>
+
+    <main class="profile-container">
+        <div class="profile-header">
+            <div class="avatar">
+                <img src="{{ avatar }}" alt="Аватар {{ username }}">
+            </div>
+            <div class="profile-info">
+                <h1>{{ username }}</h1>
+                <p class="rank">Ранг: Хранитель Кольца · Уровень 12</p>
+                <p style="color: var(--text-muted);">В Братстве с ноября 2026 · Прочитано статей: 47</p>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-value">47</div>
+                <div class="stat-label">Статей изучено</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">6</div>
+                <div class="stat-label">Фракций открыто</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">12</div>
+                <div class="stat-label">Уровень</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">3</div>
+                <div class="stat-label">Достижения</div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h2>Прогресс по фракциям</h2>
+            
+            <div class="faction-progress"><span>Эльфы</span><span>85%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 85%;"></div></div>
+
+            <div class="faction-progress"><span>Гномы</span><span>70%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 70%;"></div></div>
+
+            <div class="faction-progress"><span>Люди Гондора</span><span>92%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 92%;"></div></div>
+
+            <div class="faction-progress"><span>Рохан</span><span>60%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 60%;"></div></div>
+
+            <div class="faction-progress"><span>Хоббиты</span><span>100%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+
+            <div class="faction-progress"><span>Мордор</span><span>45%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 45%;"></div></div>
+        </div>
+
+        <div class="profile-section">
+            <h2>Последние достижения</h2>
+            <ul style="list-style: none; padding: 0;">
+                <li style="margin-bottom: 1rem; color: var(--text-main);">🏆 «Хранитель знаний» — изучено 50 статей</li>
+                <li style="margin-bottom: 1rem; color: var(--text-main);">🗡 «Воин Рохана» — открыта фракция Рохан</li>
+                <li style="color: var(--text-main);">💍 «Неуступчивый» — прочитано о Кольце Всевластия</li>
+            </ul>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Arda Chronicles</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,3 @@
+username,password,avatar,user_unique_id
+admin,<built-in method hexdigest of _hashlib.HASH object at 0x000002196A813B50>,images/name.png,0
+adir,02ac9ec6f02f2a7480f327271456e2266d909924142854404e2708bc8856a72e,/images/efd334e5-5f0e-4bda-8842-b3e69fb8eb9b.jpg,1

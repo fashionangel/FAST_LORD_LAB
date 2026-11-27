@@ -25,8 +25,8 @@
     </div>
 
     <div class="carousel-wrapper">
-        <button class="carousel-btn prev">‹</button>
-        <div class="carousel">
+        <button class="carousel-btn prev" id="prevBtn">‹</button>
+        <div class="carousel" id="carousel">
 
             <div class="faction-tile elves">
                 <div class="tile-header">
@@ -275,12 +275,113 @@
             </div>
 
         </div>
-        <button class="carousel-btn next">›</button>
+        <button class="carousel-btn next" id="nextBtn">›</button>
     </div>
+
+    <!-- Точки-индикаторы -->
+    <div class="carousel-dots" id="carouselDots"></div>
 
     <footer class="footer">
         <p class="quote">«Мир изменился. Я чувствую это в воде, в земле, в воздухе...»</p>
         <p>© 2026 Arda Chronicles</p>
     </footer>
+
+    <script>
+        const carousel = document.getElementById('carousel');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const dotsContainer = document.getElementById('carouselDots');
+        const tiles = carousel.querySelectorAll('.faction-tile');
+        const totalTiles = tiles.length;
+
+        // Текущий индекс карточки
+        let currentIndex = 0;
+
+        // Флаг анимации (чтобы не спамить кликами)
+        let isAnimating = false;
+
+        // Ширина одной карточки + gap (320px + 32px = 352px)
+        const tileWidth = 352;
+
+        // ===== СОЗДАЁМ ТОЧКИ-ИНДИКАТОРЫ =====
+        tiles.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => {
+                if (!isAnimating && index !== currentIndex) {
+                    currentIndex = index;
+                    scrollToTile(currentIndex);
+                }
+            });
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = dotsContainer.querySelectorAll('.dot');
+
+        // ===== ФУНКЦИЯ ПРОКРУТКИ К НУЖНОЙ КАРТОЧКЕ =====
+        function scrollToTile(index) {
+            isAnimating = true;
+            carousel.scrollTo({
+                left: index * tileWidth,
+                behavior: 'smooth'
+            });
+            updateDots(index);
+
+            // Разблокируем кнопки после завершения анимации (400мс)
+            setTimeout(() => {
+                isAnimating = false;
+            }, 400);
+        }
+
+        // ===== ОБНОВЛЕНИЕ АКТИВНОЙ ТОЧКИ =====
+        function updateDots(index) {
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        // ===== КНОПКА "ВПЕРЁД" — ЦИКЛИЧЕСКИ =====
+        nextBtn.addEventListener('click', () => {
+            if (isAnimating) return;
+            // Если последняя → переходим к первой (0)
+            currentIndex = (currentIndex + 1) % totalTiles;
+            scrollToTile(currentIndex);
+        });
+
+        // ===== КНОПКА "НАЗАД" — ЦИКЛИЧЕСКИ =====
+        prevBtn.addEventListener('click', () => {
+            if (isAnimating) return;
+            // Если первая → переходим к последней
+            currentIndex = (currentIndex - 1 + totalTiles) % totalTiles;
+            scrollToTile(currentIndex);
+        });
+
+        // ===== УПРАВЛЕНИЕ С КЛАВИАТУРЫ =====
+        document.addEventListener('keydown', (e) => {
+            if (isAnimating) return;
+            if (e.key === 'ArrowRight') {
+                currentIndex = (currentIndex + 1) % totalTiles;
+                scrollToTile(currentIndex);
+            }
+            if (e.key === 'ArrowLeft') {
+                currentIndex = (currentIndex - 1 + totalTiles) % totalTiles;
+                scrollToTile(currentIndex);
+            }
+        });
+
+        // ===== СИНХРОНИЗАЦИЯ ПРИ РУЧНОМ СКРОЛЛЕ МЫШЬЮ =====
+        let scrollTimeout;
+        carousel.addEventListener('scroll', () => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                const newIndex = Math.round(carousel.scrollLeft / tileWidth);
+                if (newIndex !== currentIndex && newIndex >= 0 && newIndex < totalTiles) {
+                    currentIndex = newIndex;
+                    updateDots(currentIndex);
+                }
+            }, 100);
+        });
+    </script>
 </body>
 </html>

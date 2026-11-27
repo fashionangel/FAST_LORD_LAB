@@ -1,3 +1,5 @@
 username,password,avatar,user_unique_id
-admin,<built-in method hexdigest of _hashlib.HASH object at 0x000002196A813B50>,images/name.png,0
-adir,02ac9ec6f02f2a7480f327271456e2266d909924142854404e2708bc8856a72e,/images/efd334e5-5f0e-4bda-8842-b3e69fb8eb9b.jpg,1
+admin,dbe9787aaf4002c6662e490b3f1f7512807459b6dee2e1c2e56738e1cbbd993c,images/name.png,0
+madkid,37b785d6d5a2c4cf59748b8077e9fc6811fb5e33f589da85586d46082d61b92d,/images/6276a112-788f-4e51-b005-4cab75040db3.jpg,1
+lol,51caf54a87dc473103d9cac2e0b2986263ab385ae5d3fd47c8a72dd3b629bb52,/images/a4bfb54f-29c5-4346-8c65-7bb56f5f46c0.jpg,2
+хохол,2b94d25ebe639beea610b1898794419ee8f4834b370f017f1fa99a2c547ecd6c,/images/7b4a2efc-71dc-40c7-ae9e-53d1f59bcaa3.jpg,3

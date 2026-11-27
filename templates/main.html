@@ -278,7 +278,6 @@
         <button class="carousel-btn next" id="nextBtn">›</button>
     </div>
 
-    <!-- Точки-индикаторы -->
     <div class="carousel-dots" id="carouselDots"></div>
 
     <footer class="footer">
@@ -294,16 +293,10 @@
         const tiles = carousel.querySelectorAll('.faction-tile');
         const totalTiles = tiles.length;
 
-        // Текущий индекс карточки
         let currentIndex = 0;
-
-        // Флаг анимации (чтобы не спамить кликами)
         let isAnimating = false;
-
-        // Ширина одной карточки + gap (320px + 32px = 352px)
         const tileWidth = 352;
 
-        // ===== СОЗДАЁМ ТОЧКИ-ИНДИКАТОРЫ =====
         tiles.forEach((_, index) => {
             const dot = document.createElement('div');
             dot.classList.add('dot');
@@ -319,68 +312,29 @@
 
         const dots = dotsContainer.querySelectorAll('.dot');
 
-        // ===== ФУНКЦИЯ ПРОКРУТКИ К НУЖНОЙ КАРТОЧКЕ =====
         function scrollToTile(index) {
             isAnimating = true;
-            carousel.scrollTo({
-                left: index * tileWidth,
-                behavior: 'smooth'
-            });
-            updateDots(index);
-
-            // Разблокируем кнопки после завершения анимации (400мс)
-            setTimeout(() => {
-                isAnimating = false;
-            }, 400);
+            carousel.scrollTo({ left: index * tileWidth, behavior: 'smooth' });
+            dots.forEach((d, i) => d.classList.toggle('active', i === index));
+            setTimeout(() => { isAnimating = false; }, 400);
         }
 
-        // ===== ОБНОВЛЕНИЕ АКТИВНОЙ ТОЧКИ =====
-        function updateDots(index) {
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('active', i === index);
-            });
-        }
-
-        // ===== КНОПКА "ВПЕРЁД" — ЦИКЛИЧЕСКИ =====
         nextBtn.addEventListener('click', () => {
             if (isAnimating) return;
-            // Если последняя → переходим к первой (0)
             currentIndex = (currentIndex + 1) % totalTiles;
             scrollToTile(currentIndex);
         });
 
-        // ===== КНОПКА "НАЗАД" — ЦИКЛИЧЕСКИ =====
         prevBtn.addEventListener('click', () => {
             if (isAnimating) return;
-            // Если первая → переходим к последней
             currentIndex = (currentIndex - 1 + totalTiles) % totalTiles;
             scrollToTile(currentIndex);
         });
 
-        // ===== УПРАВЛЕНИЕ С КЛАВИАТУРЫ =====
         document.addEventListener('keydown', (e) => {
             if (isAnimating) return;
-            if (e.key === 'ArrowRight') {
-                currentIndex = (currentIndex + 1) % totalTiles;
-                scrollToTile(currentIndex);
-            }
-            if (e.key === 'ArrowLeft') {
-                currentIndex = (currentIndex - 1 + totalTiles) % totalTiles;
-                scrollToTile(currentIndex);
-            }
-        });
-
-        // ===== СИНХРОНИЗАЦИЯ ПРИ РУЧНОМ СКРОЛЛЕ МЫШЬЮ =====
-        let scrollTimeout;
-        carousel.addEventListener('scroll', () => {
-            clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => {
-                const newIndex = Math.round(carousel.scrollLeft / tileWidth);
-                if (newIndex !== currentIndex && newIndex >= 0 && newIndex < totalTiles) {
-                    currentIndex = newIndex;
-                    updateDots(currentIndex);
-                }
-            }, 100);
+            if (e.key === 'ArrowRight') { currentIndex = (currentIndex + 1) % totalTiles; scrollToTile(currentIndex); }
+            if (e.key === 'ArrowLeft') { currentIndex = (currentIndex - 1 + totalTiles) % totalTiles; scrollToTile(currentIndex); }
         });
     </script>
 </body>

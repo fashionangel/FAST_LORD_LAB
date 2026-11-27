@@ -1,5 +1,4 @@
-from datetime import datetime
-
+from datetime import datetime, timedelta
 from fastapi import FastAPI, Form, Request, File, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -12,17 +11,17 @@ import hashlib
 import shutil
 import uuid
 import os
-import logging  
+import logging
 
-SESSION_LIFE = 300 
-white_urls = ["/", "/login", "/register", ""]
+SESSION_LIFE = 300
+white_urls = ["/", "/login", "/register", "/403", "/404"]
 AVATARS = "images"
 os.makedirs(AVATARS, exist_ok=True)
 AVATARS_TYPES = ["image/jpeg", "image/png", "image/webp"]
-
-# ДОБАВЛЕНО: логирование
+USERS_FILE = "lord_users.csv"
 LOGS_DIR = "logs"
 os.makedirs(LOGS_DIR, exist_ok=True)
+
 logging.basicConfig(
     filename=os.path.join(LOGS_DIR, "actions.log"),
     level=logging.INFO,
@@ -36,40 +35,36 @@ def log_action(username, role, action, path, details=""):
     logger.info(msg)
     print(f"LOG: {msg}")
 
-# ===== ИНИЦИАЛИЗАЦИЯ =====
 app = FastAPI()
 
 if os.path.exists("static"):
     app.mount("/static", StaticFiles(directory="static"), name="static")
-
 app.mount("/images", StaticFiles(directory=AVATARS), name="images")
-
 templates = Jinja2Templates(directory="templates")
 
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
-# ИЗМЕНЕНО: добавлена колонка role
-if not os.path.exists("lord_users.csv"):
+if not os.path.exists(USERS_FILE):
     users = [{
         'username': 'admin',
-        'password': hash_password('1234' + 'admin'),
+        'password': hash_password('1234admin'),
         'avatar': 'images/name.png',
         'user_unique_id': 0,
-        'role': 'admin'  # ДОБАВЛЕНО
+        'role': 'admin'
     }]
-    df = pd.DataFrame(users)
-    df.to_csv("lord_users.csv", index=False, encoding="utf-8")
-    print("Создан тестовый пользователь: admin / 1234")
+    df = pd.DataFrame(users, columns=['username', 'password', 'avatar', 'user_unique_id', 'role'])
+    df.to_csv(USERS_FILE, index=False, encoding="utf-8")
+    print("Created admin user: admin / 1234")
 
 @app.middleware("http")
 async def session_activity_middleware(request: Request, call_next):
     path = request.url.path
-    method = request.method  # ДОБАВЛЕНО
-    
+    method = request.method
+
     if path.startswith("/static") or path in white_urls or path.startswith("/images"):
         return await call_next(request)
-    
+
     route_exists = False
     for route in app.routes:
         match, _ = route.matches(request.scope)
@@ -78,29 +73,22 @@ async def session_activity_middleware(request: Request, call_next):
             break
     if not route_exists:
         return await call_next(request)
-    
+
     username = request.session.get("username")
-    role = request.session.get("role", "guest")  # ДОБАВЛЕНО
-    
-    # ДОБАВЛЕНО: проверка таймаута
+    role = request.session.get("role", "guest")
+
     last_activity = request.session.get("last_activity")
     if last_activity:
-        from datetime import timedelta
         last_dt = datetime.fromisoformat(last_activity)
         if datetime.now() - last_dt > timedelta(seconds=SESSION_LIFE):
             request.session.clear()
             log_action("unknown", "guest", "SESSION_EXPIRED", path)
             return RedirectResponse(url="/login", status_code=302)
-    
+
     if not username:
-        log_action("guest", "guest", "BLOCKED_UNAUTHORIZED", path)  # ДОБАВЛЕНО
-        return templates.TemplateResponse(
-            request=request,
-            name="403.html",
-            status_code=403,
-        )
-    
-    # ДОБАВЛЕНО: проверка роли reader (не может POST)
+        log_action("guest", "guest", "BLOCKED_UNAUTHORIZED", path)
+        return RedirectResponse(url="/login", status_code=302)
+
     if role == "reader" and method == "POST":
         log_action(username, role, "BLOCKED_NO_PERMISSION", path, f"method={method}")
         return templates.TemplateResponse(
@@ -109,16 +97,16 @@ async def session_activity_middleware(request: Request, call_next):
             status_code=403,
             context={"detail": "У вас нет прав. Только администратор может вносить изменения."}
         )
-    
+
     request.session["last_activity"] = str(datetime.now())
-    log_action(username, role, "PAGE_VIEW", path)  # ДОБАВЛЕНО
+    log_action(username, role, "PAGE_VIEW", path)
     return await call_next(request)
 
 app.add_middleware(
     SessionMiddleware,
     secret_key="ardachronicles_secret_key_2026",
     max_age=SESSION_LIFE,
-    https_only=True  # ИЗМЕНЕНО: было False
+    https_only=True
 )
 
 @app.get('/')
@@ -130,34 +118,32 @@ def login_page(request: Request):
     return templates.TemplateResponse(request=request, name='login.html')
 
 @app.post("/login")
-def login(request: Request,
-          password: str = Form(...),
-          username: str = Form(...)):
-    df = pd.read_csv('lord_users.csv')
+def login(request: Request, password: str = Form(...), username: str = Form(...)):
+    df = pd.read_csv(USERS_FILE)
     users_new = df.to_dict(orient="records")
 
-    result = 'fuuuuu'
+    result = 'neverno'
     user_id = None
-    user_role = None  # ДОБАВЛЕНО
+    user_role = None
 
-    for i in users_new:
-        if username == i['username'] and hash_password(username + password) == i['password']:
+    for idx, i in enumerate(users_new):
+        if username == i['username'] and hash_password(password + username) == i['password']:
             result = 'correct'
-            user_id = i['user_unique_id']
-            user_role = i.get('role', 'reader')  # ДОБАВЛЕНО
+            user_id = idx
+            user_role = i.get('role', 'reader')
             break
 
     if result == 'correct':
         request.session["username"] = username
-        request.session["password_hash"] = hash_password(username + password)
+        request.session["password_hash"] = hash_password(password + username)
         request.session["session_starttime"] = str(datetime.now())
         request.session['user_unique_id'] = user_id
-        request.session["role"] = user_role  # ДОБАВЛЕНО
-        request.session["last_activity"] = str(datetime.now())  # ДОБАВЛЕНО
-        log_action(username, user_role, "LOGIN_SUCCESS", "/login")  # ДОБАВЛЕНО
+        request.session["role"] = user_role
+        request.session["last_activity"] = str(datetime.now())
+        log_action(username, user_role, "LOGIN_SUCCESS", "/login")
         return RedirectResponse(url="/home", status_code=302)
     else:
-        log_action(username, "unknown", "LOGIN_FAILED", "/login", "wrong")  # ДОБАВЛЕНО
+        log_action(username, "unknown", "LOGIN_FAILED", "/login", "wrong")
         return templates.TemplateResponse(
             request=request,
             name="login.html",
@@ -173,12 +159,12 @@ def register(request: Request,
              password: str = Form(...),
              username: str = Form(...),
              avatar: UploadFile = File(...)):
-    df = pd.read_csv('lord_users.csv')
+    df = pd.read_csv(USERS_FILE)
     users_new = df.to_dict(orient="records")
 
     for i in users_new:
         if username == i['username']:
-            log_action(username, "guest", "REGISTER_FAILED", "/register", "exists")  # ДОБАВЛЕНО
+            log_action(username, "guest", "REGISTER_FAILED", "/register", "exists")
             return templates.TemplateResponse(
                 request=request,
                 name="register.html",
@@ -211,32 +197,32 @@ def register(request: Request,
         'password': hash_password(password + username),
         'avatar': avatar_url,
         'user_unique_id': len(users_new),
-        'role': 'reader'  # ДОБАВЛЕНО: новые пользователи = reader
-    }])
-    new_user.to_csv('lord_users.csv', mode="a", index=False, header=False, encoding="utf-8")
-    
+        'role': 'reader'
+    }], columns=['username', 'password', 'avatar', 'user_unique_id', 'role'])
+    new_user.to_csv(USERS_FILE, mode="a", index=False, header=False, encoding="utf-8")
+
     request.session['username'] = username
     request.session['password_hash'] = hash_password(password + username)
     request.session['session_starttime'] = str(datetime.now())
     request.session['user_unique_id'] = len(users_new)
-    request.session['role'] = 'reader'  # ДОБАВЛЕНО
-    request.session['last_activity'] = str(datetime.now())  # ДОБАВЛЕНО
-    
-    log_action(username, "reader", "REGISTER_SUCCESS", "/register")  # ДОБАВЛЕНО
+    request.session['role'] = 'reader'
+    request.session['last_activity'] = str(datetime.now())
+
+    log_action(username, "reader", "REGISTER_SUCCESS", "/register")
     return RedirectResponse(url="/home", status_code=302)
 
 @app.get("/home", response_class=HTMLResponse)
 def home(request: Request):
     username = request.session.get('username', 'Странник')
-    role = request.session.get('role', 'reader')  # ДОБАВЛЕНО
-    df = pd.read_csv('lord_users.csv')
+    role = request.session.get('role', 'reader')
+    df = pd.read_csv(USERS_FILE)
     users_new = df.to_dict(orient="records")
     user_id = request.session.get('user_unique_id', 0)
     avatar_path = users_new[user_id]['avatar'] if user_id < len(users_new) else 'images/name.png'
     return templates.TemplateResponse(
         request=request,
         name='home.html',
-        context={'username': username, 'avatar': avatar_path, 'role': role}  # ДОБАВЛЕНО role
+        context={'username': username, 'avatar': avatar_path, 'role': role}
     )
 
 @app.get("/main", response_class=HTMLResponse)
@@ -246,22 +232,22 @@ def main_page(request: Request):
 @app.get("/profile", response_class=HTMLResponse)
 def profile(request: Request):
     username = request.session.get('username', 'Странник')
-    role = request.session.get('role', 'reader')  # ДОБАВЛЕНО
-    df = pd.read_csv('lord_users.csv')
+    role = request.session.get('role', 'reader')
+    df = pd.read_csv(USERS_FILE)
     users_new = df.to_dict(orient="records")
     user_id = request.session.get('user_unique_id', 0)
     avatar_path = users_new[user_id]['avatar'] if user_id < len(users_new) else 'images/name.png'
     return templates.TemplateResponse(
         request=request,
         name='profile.html',
-        context={'username': username, 'avatar': avatar_path, 'role': role}  # ДОБАВЛЕНО role
+        context={'username': username, 'avatar': avatar_path, 'role': role}
     )
 
 @app.get("/logout")
 def logout(request: Request):
-    username = request.session.get('username', 'unknown')  # ДОБАВЛЕНО
-    role = request.session.get('role', 'guest')  # ДОБАВЛЕНО
-    log_action(username, role, "LOGOUT", "/logout")  # ДОБАВЛЕНО
+    username = request.session.get('username', 'unknown')
+    role = request.session.get('role', 'guest')
+    log_action(username, role, "LOGOUT", "/logout")
     request.session.clear()
     return RedirectResponse(url="/login", status_code=302)
 

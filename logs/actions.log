@@ -1,0 +1,15 @@
+2026-11-28 01:32:12 | [hui] [reader] REGISTER_SUCCESS | path=/register | 
+2026-11-28 01:32:12 | [hui] [reader] PAGE_VIEW | path=/home | 
+2026-11-28 02:06:52 | [Виталий] [reader] REGISTER_SUCCESS | path=/register | 
+2026-11-28 02:06:52 | [Виталий] [reader] PAGE_VIEW | path=/home | 
+2026-11-28 02:07:01 | [Виталий] [reader] PAGE_VIEW | path=/main | 
+2026-11-28 02:07:19 | [Виталий] [reader] PAGE_VIEW | path=/profile | 
+2026-11-28 02:07:37 | [Виталий] [reader] PAGE_VIEW | path=/logout | 
+2026-11-28 02:07:37 | [Виталий] [reader] LOGOUT | path=/logout | 
+2026-11-28 02:07:52 | [admin] [unknown] LOGIN_FAILED | path=/login | wrong
+2026-11-28 02:08:18 | [Виталий] [unknown] LOGIN_FAILED | path=/login | wrong
+2026-11-28 02:14:02 | [admin] [admin] LOGIN_SUCCESS | path=/login | 
+2026-11-28 02:14:02 | [admin] [admin] PAGE_VIEW | path=/home | 
+2026-11-28 02:14:08 | [admin] [admin] PAGE_VIEW | path=/profile | 
+2026-11-28 02:14:15 | [admin] [admin] PAGE_VIEW | path=/main | 
+2026-11-28 02:14:24 | [admin] [admin] PAGE_VIEW | path=/home | 
